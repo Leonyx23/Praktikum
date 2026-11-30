@@ -29,6 +29,9 @@ sind die Übungen danach gegliedert (Heidelberger Modell, Tage/Wochen nach OP, B
   Thoraxmobilisation inkl. Pezziball-Übungen nach FBL, Intervallgehen, Entspannung und Feldenkrais für Kinder
 - **Alle Übungen** mit Filtern nach Fachbereich, Übungsart und „nur Eigenübungen“
 - **Suche** über Krankheitsbilder und Übungen (Umlaute egal)
+- **Programm erstellen**: Krankheitsbild eingeben (auch Alltagsbegriffe wie „Kreuzschmerzen“ oder „Kaiserschnitt“),
+  die App sucht passende Übungen aus – abwechselnd aus den Phasen und mit möglichst verschiedenen Übungsarten.
+  Phase, Anzahl (5/8/12) und „nur Eigenübungen“ wählbar, „Neu mischen“, alles auf die Merkliste oder direkt drucken
 - **Merkliste** zum Sammeln von Übungen, druckbar als Übungsblatt (Heimprogramm)
 - **Offline nutzbar** und **auf dem Handy installierbar** (Progressive Web App)
 - Hell- und Dunkelmodus, barrierearme Schrift (Atkinson Hyperlegible)
@@ -68,6 +71,7 @@ js/app.js                  App-Logik (Hash-Routing, Filter, Suche, Merkliste)
 data/kategorien.js         Fachbereiche und Übungsarten (zuerst laden!)
 data/uebungen/*.js         Übungen, nach Themen aufgeteilt
 data/krankheitsbilder/*.js Krankheits- und Rehabilder je Fachbereich
+data/stichworte.js         Suchbegriffe je Krankheitsbild für den Programm-Finder
 scripts/validate.mjs       Prüft Daten auf Fehler (läuft auch in GitHub Actions)
 sw.js                      Service Worker für den Offline-Modus
 manifest.webmanifest       App-Manifest (Name, Icons, Farben)

@@ -64,6 +64,13 @@ for (const k of PT.krankheitsbilder) {
 
 for (const id of exIds.keys()) if (!used.has(id)) warnings.push(`Übung "${id}" ist keinem Krankheitsbild zugeordnet`);
 
+// Stichworte für den Programm-Finder müssen auf vorhandene Krankheitsbilder zeigen
+for (const [id, tags] of Object.entries(PT.stichworte || {})) {
+  if (!kbIds.has(id)) errors.push(`stichworte.js: unbekanntes Krankheitsbild "${id}"`);
+  if (!Array.isArray(tags) || !tags.length) errors.push(`stichworte.js: "${id}" braucht eine nicht leere Liste`);
+}
+for (const id of kbIds) if (!(PT.stichworte || {})[id]) warnings.push(`Krankheitsbild "${id}" hat keine Stichworte für den Programm-Finder`);
+
 // Service Worker muss alle Datendateien kennen, sonst fehlen sie offline
 const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 for (const f of files) if (!sw.includes(`"${f}"`)) errors.push(`sw.js: Datei fehlt in FILES: ${f}`);
