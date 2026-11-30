@@ -31,6 +31,12 @@ for (const u of PT.uebungen) {
   if (exIds.has(u.id)) errors.push(`Doppelte Übungs-ID: ${u.id}`);
   exIds.set(u.id, u);
   if (!PT.arten[u.art]) errors.push(`Übung ${u.id}: unbekannte Art "${u.art}"`);
+  if (u.technik) {
+    if (!Array.isArray(u.technik) || !u.technik.length) errors.push(`Übung ${u.id}: "technik" muss eine nicht leere Liste sein`);
+    else u.technik.forEach((t, i) => {
+      for (const key of ["bewegung", "proximal", "distal"]) if (!t[key]) errors.push(`Übung ${u.id}: technik[${i}] ohne "${key}"`);
+    });
+  }
   for (const key of ["name", "aste", "ablauf", "quelle"]) {
     if (!u[key] || (Array.isArray(u[key]) && !u[key].length)) errors.push(`Übung ${u.id}: Feld "${key}" fehlt`);
   }
@@ -57,6 +63,13 @@ for (const k of PT.krankheitsbilder) {
 }
 
 for (const id of exIds.keys()) if (!used.has(id)) warnings.push(`Übung "${id}" ist keinem Krankheitsbild zugeordnet`);
+
+// Stichworte für den Programm-Finder müssen auf vorhandene Krankheitsbilder zeigen
+for (const [id, tags] of Object.entries(PT.stichworte || {})) {
+  if (!kbIds.has(id)) errors.push(`stichworte.js: unbekanntes Krankheitsbild "${id}"`);
+  if (!Array.isArray(tags) || !tags.length) errors.push(`stichworte.js: "${id}" braucht eine nicht leere Liste`);
+}
+for (const id of kbIds) if (!(PT.stichworte || {})[id]) warnings.push(`Krankheitsbild "${id}" hat keine Stichworte für den Programm-Finder`);
 
 // Service Worker muss alle Datendateien kennen, sonst fehlen sie offline
 const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");

@@ -6,6 +6,7 @@
      #/kb/<id>               Krankheitsbild mit Übungen
      #/uebungen              Alle Übungen (Filter)
      #/uebung/<id>           Übungsdetail
+     #/programm[/<kb-id>]    Programm: Krankheitsbild eingeben → Übungen ausgesucht
      #/suche                 Suche
      #/merkliste             Merkliste (druckbar)
      #/info                  Hinweise & Quellen
@@ -153,7 +154,8 @@
       plural(PT.krankheitsbilder.length, "Krankheits- und Rehabild", "Krankheits- und Rehabildern") +
       ". Viele Übungen tauchen in mehreren Fachbereichen auf.</p>" +
       '<form class="search" role="search" data-go-search><label class="sr" for="home-q">Suchen</label>' + ICON_SEARCH +
-      '<input id="home-q" type="search" name="q" placeholder="Krankheitsbild oder Übung suchen" autocomplete="off"></form></section>' +
+      '<input id="home-q" type="search" name="q" placeholder="Krankheitsbild oder Übung suchen" autocomplete="off"></form>' +
+      '<a class="hero-link" href="#/programm">Oder ein Programm erstellen: Krankheitsbild eingeben, Übungen werden ausgesucht</a></section>' +
       '<ul class="bands' + (firstHome ? " stretch-in" : "") + '">';
     PT.fachbereiche.forEach(function (f, i) {
       var kbs = PT.krankheitsbilder.filter(function (k) { return k.fach === f.id; }).length;
@@ -165,6 +167,7 @@
     html += "</ul>" +
       '<p class="small muted band-caption" style="margin-top:.8rem">Die Länge eines Bandes zeigt, wie viele Übungen im Fachbereich vorkommen. Die Farben folgen den Thera-Band-Stärken.</p>' +
       '<div class="home-tools">' +
+      '<a class="tool tool-main" href="#/programm"><strong>Programm erstellen</strong><span>Krankheitsbild eingeben – passende Übungen werden direkt ausgesucht, druckbar als Übungsblatt</span></a>' +
       '<a class="tool" href="#/uebungen"><strong>Alle Übungen</strong><span>Nach Art, Fachbereich oder Eigenübung filtern</span></a>' +
       '<a class="tool" href="#/merkliste"><strong>Merkliste</strong><span>Übungen sammeln und als Übungsblatt drucken</span></a>' +
       "</div></div>";
@@ -203,7 +206,8 @@
     var html = '<div class="wrap" style="' + fachStyle(f) + '">' +
       '<div class="page-head"><a class="crumb" href="#/fach/' + f.id + '"><span class="swatch"></span>' + esc(f.name) + "</a>" +
       "<h1>" + esc(k.name) + '</h1><div class="headband" aria-hidden="true"></div>' +
-      "<p>" + esc(k.kurz) + "</p></div>";
+      "<p>" + esc(k.kurz) + "</p>" +
+      '<div class="actions"><a class="btn primary" href="#/programm/' + k.id + '">Programm vorschlagen</a></div></div>';
 
     if (k.ziele && k.ziele.length) {
       html += '<section class="section"><h2>Ziele und Gesichtspunkte</h2><ul class="goals">' +
@@ -244,6 +248,17 @@
       "</div>" +
       '<section class="section"><h2>Durchführung</h2><ol class="steps">' +
       ex.ablauf.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol></section>";
+    if (ex.technik && ex.technik.length) {
+      var rows = [["proximal", "Proximale Hand"], ["distal", "Distale Hand"], ["weiterlaufend", "Weiterlaufende Bewegung"], ["fixation", "Fixation"], ["resistiv", "Resistiver Griff"]];
+      html += '<section class="section"><h2>Grifftechnik</h2><div class="grips">' +
+        ex.technik.map(function (t) {
+          return '<div class="grip"><h3>' + esc(t.bewegung) + "</h3>" +
+            (t.hinweis ? '<p class="grip-note">' + esc(t.hinweis) + "</p>" : "") +
+            "<dl>" + rows.filter(function (r) { return t[r[0]]; }).map(function (r) {
+              return "<dt>" + r[1] + "</dt><dd>" + esc(t[r[0]]) + "</dd>";
+            }).join("") + "</dl></div>";
+        }).join("") + "</div></section>";
+    }
     if (ex.wirkung && ex.wirkung.length) {
       html += '<section class="section"><h2>Wirkung und Ziel</h2><ul class="bullets">' +
         ex.wirkung.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></section>";
@@ -364,7 +379,7 @@
     var words = q.split(/\s+/);
     function match(text) { var h = norm(text); return words.every(function (w) { return h.indexOf(w) !== -1; }); }
     var kbs = PT.krankheitsbilder.filter(function (k) { return match(k.name + " " + k.kurz + " " + fachById[k.fach].name); });
-    var exs = PT.uebungen.filter(function (u) { return match(u.name + " " + u.aste + " " + (u.wirkung || []).join(" ") + " " + PT.arten[u.art].name); });
+    var exs = PT.uebungen.filter(function (u) { return match(u.name + " " + u.aste + " " + (u.wirkung || []).join(" ") + " " + PT.arten[u.art].name + " " + (u.technik || []).map(function (t) { return t.bewegung; }).join(" ")); });
     if (!kbs.length && !exs.length) {
       box.innerHTML = '<div class="empty"><h2>Nichts gefunden</h2><p class="muted">Versuche einen kürzeren oder anderen Begriff, z. B. „Knie“ statt „Kniegelenk“.</p></div>';
       return;
@@ -386,6 +401,218 @@
     box.innerHTML = html;
   }
 
+  /* ---------- Programm-Finder: Krankheitsbild eingeben → Übungen werden ausgesucht ---------- */
+  var stichworte = PT.stichworte || {};
+  var prog = { kb: "", phase: -1, anzahl: 8, heim: false, seed: 0, q: "", active: -1, treffer: [] };
+
+  // Krankheitsbilder nach Passung zur Eingabe sortieren (Name, Stichworte, Kurztext)
+  function findKbs(text) {
+    var q = norm(text).trim();
+    if (q.length < 2) return [];
+    var words = q.split(/\s+/);
+    // kurze Wörter (z. B. „ms“, „op“) nur am Wortanfang suchen, sonst überall
+    function has(hay, w) {
+      if (w.length > 3) return hay.indexOf(w) !== -1;
+      return new RegExp("(^|[^a-z0-9])" + w.replace(/[^a-z0-9]/g, "")).test(hay);
+    }
+    var scored = PT.krankheitsbilder.map(function (k) {
+      var name = norm(k.name);
+      var tags = (stichworte[k.id] || []).map(norm);
+      var rest = norm(k.kurz + " " + fachById[k.fach].name);
+      var all = name + " " + tags.join(" ") + " " + rest;
+      if (!words.every(function (w) { return has(all, w); })) return null;
+      var s = 0;
+      if (name.indexOf(q) === 0) s += 40; else if (has(name, q)) s += 25;
+      var tagBest = 0;
+      tags.forEach(function (t) { tagBest = Math.max(tagBest, t === q ? 35 : t.indexOf(q) === 0 ? 20 : has(t, q) ? 10 : 0); });
+      s += tagBest;
+      words.forEach(function (w) {
+        if (has(name, w)) s += 6;
+        if (tags.some(function (t) { return has(t, w); })) s += 4;
+        if (has(rest, w)) s += 1;
+      });
+      return { kb: k, s: s };
+    }).filter(Boolean);
+    scored.sort(function (a, b) { return b.s - a.s || a.kb.name.localeCompare(b.kb.name, "de"); });
+    return scored.map(function (x) { return x.kb; });
+  }
+
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Wählt Übungen aus: abwechselnd aus jeder Phase, möglichst verschiedene Übungsarten.
+  // seed 0 = Reihenfolge der Unterlagen (Kernübungen zuerst), sonst gemischt.
+  function buildProgram(k) {
+    var phases = prog.phase >= 0 && k.phasen[prog.phase] ? [k.phasen[prog.phase]] : k.phasen;
+    var r = rng(hashStr(k.id) + prog.seed * 7919);
+    var pools = phases.map(function (p) {
+      var list = p.eintraege.filter(function (e) { return !prog.heim || e.ex.heim; });
+      if (prog.seed) {
+        for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var tmp = list[i]; list[i] = list[j]; list[j] = tmp; }
+      }
+      return list;
+    });
+    var used = {}, artCount = {}, groups = phases.map(function (p) { return { phase: p, items: [] }; });
+    var picked = 0, progress = true;
+    while (picked < prog.anzahl && progress) {
+      progress = false;
+      for (var pi = 0; pi < pools.length && picked < prog.anzahl; pi++) {
+        var best = -1;
+        pools[pi].forEach(function (e, idx) {
+          if (used[e.ex.id]) return;
+          if (best === -1 || (artCount[e.ex.art] || 0) < (artCount[pools[pi][best].ex.art] || 0)) best = idx;
+        });
+        if (best === -1) continue;
+        var e = pools[pi][best];
+        used[e.ex.id] = true;
+        artCount[e.ex.art] = (artCount[e.ex.art] || 0) + 1;
+        groups[pi].items.push(e);
+        picked++; progress = true;
+      }
+    }
+    var available = {};
+    pools.forEach(function (pl) { pl.forEach(function (e) { available[e.ex.id] = true; }); });
+    return { groups: groups.filter(function (g) { return g.items.length; }), total: picked, available: Object.keys(available).length };
+  }
+
+  function programIds() {
+    var k = kbById[prog.kb];
+    if (!k) return [];
+    var ids = [];
+    buildProgram(k).groups.forEach(function (g) { g.items.forEach(function (e) { ids.push(e.ex.id); }); });
+    return ids;
+  }
+
+  var BEISPIELE = ["knie-tep", "schlaganfall-akut", "copd", "sectio", "lws-syndrom", "asthma-kind", "depression"];
+
+  function viewProgramm(kbId) {
+    var k = kbById[kbId];
+    if (kbId && !k) return viewNotFound();
+    if (k && prog.kb !== k.id) { prog.kb = k.id; prog.phase = -1; prog.seed = 0; }
+    if (!k) prog.kb = "";
+    prog.q = k ? k.name : "";
+    prog.active = -1; prog.treffer = [];
+    setTitle(k ? "Programm: " + k.name : "Programm erstellen");
+    main.innerHTML = '<div class="wrap"><div class="page-head no-print"><h1>Programm erstellen</h1>' +
+      '<p class="lead">Krankheitsbild eingeben – die App sucht passende Übungen aus und mischt die Übungsarten.</p></div>' +
+      '<form class="search combo no-print" role="search" data-prog-form autocomplete="off">' + ICON_SEARCH +
+      '<label class="sr" for="prog-q">Krankheitsbild</label>' +
+      '<input id="prog-q" type="search" value="' + esc(prog.q) + '" placeholder="z. B. Knie-TEP, Kreuzschmerzen, Kaiserschnitt" ' +
+      'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="prog-list">' +
+      '<ul class="suggest" id="prog-list" role="listbox" aria-label="Passende Krankheitsbilder" hidden></ul></form>' +
+      '<p class="sr" aria-live="polite" data-prog-live></p>' +
+      '<div data-prog-result></div></div>';
+    renderProgram();
+    if (!k) {
+      var input = main.querySelector("#prog-q");
+      if (input && window.matchMedia("(min-width: 900px)").matches) input.focus();
+    }
+  }
+
+  function renderSuggest() {
+    var list = main.querySelector("#prog-list");
+    var input = main.querySelector("#prog-q");
+    if (!list || !input) return;
+    var items = prog.treffer.slice(0, 7);
+    var open = items.length > 0 && document.activeElement === input;
+    list.hidden = !open;
+    input.setAttribute("aria-expanded", String(open));
+    list.innerHTML = items.map(function (kb, i) {
+      var f = fachById[kb.fach];
+      return '<li role="option" id="prog-opt-' + i + '" data-pick-kb="' + kb.id + '" aria-selected="' + (i === prog.active) + '">' +
+        '<span class="sw" style="--c:' + f.farbe + '" aria-hidden="true"></span><span><span class="sg-name">' + esc(kb.name) + "</span>" +
+        "<small>" + esc(f.name) + "</small></span></li>";
+    }).join("");
+    if (prog.active >= 0 && items[prog.active]) input.setAttribute("aria-activedescendant", "prog-opt-" + prog.active);
+    else input.removeAttribute("aria-activedescendant");
+    var live = main.querySelector("[data-prog-live]");
+    if (live) live.textContent = prog.q.trim().length >= 2 ? plural(prog.treffer.length, "passendes Krankheitsbild", "passende Krankheitsbilder") : "";
+  }
+
+  function pickKb(id) {
+    var list = main.querySelector("#prog-list");
+    if (list) list.hidden = true;
+    if (location.hash === "#/programm/" + id) viewProgramm(id);
+    else location.hash = "#/programm/" + id;
+  }
+
+  function renderProgram() {
+    var box = main.querySelector("[data-prog-result]");
+    if (!box) return;
+    var k = kbById[prog.kb];
+    if (!k) {
+      var q = prog.q.trim();
+      var html = "";
+      if (q.length >= 2 && !prog.treffer.length) {
+        html += '<div class="empty"><h2>Kein passendes Krankheitsbild</h2><p class="muted">Zu „' + esc(q) + '“ gibt es kein Krankheitsbild. Versuche einen anderen Begriff ' +
+          'oder suche nach einzelnen Übungen.</p><a class="btn" href="#/suche/' + encodeURIComponent(q) + '">In Übungen suchen</a></div>';
+      }
+      html += '<section class="section no-print"><h2>Zum Ausprobieren</h2><div class="chips wrap-chips">' +
+        BEISPIELE.filter(function (id) { return kbById[id]; }).map(function (id) {
+          var kb = kbById[id], f = fachById[kb.fach];
+          return '<a class="chip" href="#/programm/' + id + '"><span class="sw" style="--c:' + f.farbe + '"></span>' + esc(kb.name) + "</a>";
+        }).join("") + "</div></section>";
+      box.innerHTML = html;
+      return;
+    }
+    var f = fachById[k.fach];
+    var res = buildProgram(k);
+    var ids = [];
+    res.groups.forEach(function (g) { g.items.forEach(function (e) { ids.push(e.ex.id); }); });
+
+    var html2 = '<div class="prog" style="' + fachStyle(f) + '">' +
+      '<div class="prog-head no-print"><a class="crumb" href="#/fach/' + f.id + '"><span class="swatch"></span>' + esc(f.name) + "</a>" +
+      "<h2>" + esc(k.name) + '</h2><a class="small" href="#/kb/' + k.id + '">Alle Übungen und Phasen ansehen</a></div>' +
+      '<div class="prog-controls no-print">';
+    if (k.phasen.length > 1) {
+      html2 += '<label class="field"><span>Phase</span><select data-prog-phase>' +
+        '<option value="-1"' + (prog.phase === -1 ? " selected" : "") + ">Alle Phasen (je Phase etwas)</option>" +
+        k.phasen.map(function (p, i) { return '<option value="' + i + '"' + (prog.phase === i ? " selected" : "") + ">" + esc(p.titel) + "</option>"; }).join("") +
+        "</select></label>";
+    }
+    html2 += '<div class="field"><span id="prog-anzahl-l">Anzahl</span><div class="chips" role="group" aria-labelledby="prog-anzahl-l">' +
+      [5, 8, 12].map(function (n) { return '<button type="button" class="chip" data-prog-anzahl="' + n + '" aria-pressed="' + (prog.anzahl === n) + '">' + n + "</button>"; }).join("") +
+      "</div></div>" +
+      '<label class="check"><input type="checkbox" data-prog-heim' + (prog.heim ? " checked" : "") + "> Nur Eigenübungen (Heimprogramm)</label></div>";
+
+    if (!res.total) {
+      html2 += '<div class="empty"><h2>Keine Übung passt zu dieser Auswahl</h2><p class="muted">Für diese Phase gibt es keine Eigenübungen. Nimm den Haken bei „Nur Eigenübungen“ heraus oder wähle eine andere Phase.</p></div></div>';
+      box.innerHTML = html2;
+      return;
+    }
+
+    html2 += '<p class="result-count no-print">' + plural(res.total, "Übung", "Übungen") + " ausgewählt aus " + res.available + " passenden.</p>";
+    if (k.cave && k.cave.length) {
+      html2 += '<section class="section cave cave-compact no-print"><h3>Vorsicht bei ' + esc(k.name) + "</h3><ul>" +
+        k.cave.map(function (z) { return "<li>" + esc(z) + "</li>"; }).join("") + "</ul></section>";
+    }
+    var showPhase = res.groups.length > 1 || k.phasen.length > 1;
+    res.groups.forEach(function (g) {
+      html2 += '<section class="phase no-print">' + (showPhase ? '<h3 class="phase-title">' + esc(g.phase.titel) + "</h3>" : "") +
+        '<ul class="ex-list">' + g.items.map(function (e) { return exRow(e.ex, e.hinweis); }).join("") + "</ul></section>";
+    });
+    html2 += '<div class="actions">' +
+      '<button class="btn" type="button" data-prog-mix>Neu mischen</button>' +
+      '<button class="btn primary" type="button" data-prog-saveall>' + ICON_BOOKMARK + "Alle auf die Merkliste</button>" +
+      '<button class="btn" type="button" data-print>' + ICON_PRINT + "Drucken</button></div>" +
+      '<p class="small muted no-print">Ein Vorschlag aus den Unterlagen – Auswahl und Dosierung immer an Befund und ärztliche Freigabe anpassen.</p>' +
+      sheetHtml(ids, "Übungsprogramm: " + k.name) + "</div>";
+    box.innerHTML = html2;
+  }
+
   function viewMerkliste() {
     setTitle("Merkliste");
     var ids = loadSaved();
@@ -400,14 +627,19 @@
       '<div class="actions"><button class="btn primary" type="button" data-print>' + ICON_PRINT + "Übungsblatt drucken</button>" +
       '<button class="btn" type="button" data-clear>Merkliste leeren</button></div>' +
       '<ul class="ex-list no-print">' + ids.map(function (id) { return exRow(exById[id], ""); }).join("") + "</ul>" +
-      '<div class="print-only"><h1>Übungsblatt</h1><p style="margin:.5em 0 1em">Für: ________________________ &nbsp; Datum: ______________</p>' + ids.map(function (id) {
-        var u = exById[id];
-        return '<div class="print-ex"><h2>' + esc(u.name) + "</h2><p><b>Ausgangsstellung:</b> " + esc(u.aste) + "</p><ol>" +
-          u.ablauf.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
-          (u.dosierung ? "<p><b>Dosierung:</b> " + esc(u.dosierung) + "</p>" : "") +
-          (u.achtung && u.achtung.length ? "<p><b>Vorsicht:</b> " + esc(u.achtung.join(" · ")) + "</p>" : "") + "</div>";
-      }).join("") + "</div></div>";
+      sheetHtml(ids, "Übungsblatt") + "</div>";
     main.innerHTML = html;
+  }
+
+  /* Druckansicht (Übungsblatt) für Merkliste und Programm */
+  function sheetHtml(ids, title) {
+    return '<div class="print-only"><h1>' + esc(title) + '</h1><p style="margin:.5em 0 1em">Für: ________________________ &nbsp; Datum: ______________</p>' + ids.map(function (id) {
+      var u = exById[id];
+      return '<div class="print-ex"><h2>' + esc(u.name) + "</h2><p><b>Ausgangsstellung:</b> " + esc(u.aste) + "</p><ol>" +
+        u.ablauf.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
+        (u.dosierung ? "<p><b>Dosierung:</b> " + esc(u.dosierung) + "</p>" : "") +
+        (u.achtung && u.achtung.length ? "<p><b>Vorsicht:</b> " + esc(u.achtung.join(" · ")) + "</p>" : "") + "</div>";
+    }).join("") + "</div>";
   }
 
   function viewInfo() {
@@ -450,6 +682,7 @@
       case "kb": viewKb(decodeURIComponent(parts[1] || "")); break;
       case "uebungen": tab = "uebungen"; viewUebungen(); break;
       case "uebung": tab = "uebungen"; viewUebung(decodeURIComponent(parts[1] || "")); break;
+      case "programm": tab = "programm"; viewProgramm(decodeURIComponent(parts[1] || "")); break;
       case "suche": tab = "suche"; viewSuche(parts[1] ? decodeURIComponent(parts[1]) : undefined); break;
       case "merkliste": tab = "merkliste"; viewMerkliste(); break;
       case "info": tab = "info"; viewInfo(); break;
@@ -465,7 +698,7 @@
 
   /* ---------- Ereignisse (Delegation) ---------- */
   document.addEventListener("click", function (ev) {
-    var t = ev.target.closest("[data-save],[data-fach],[data-art],[data-print],[data-clear],[data-reset-filter]");
+    var t = ev.target.closest("[data-save],[data-fach],[data-art],[data-print],[data-clear],[data-reset-filter],[data-pick-kb],[data-prog-anzahl],[data-prog-mix],[data-prog-saveall]");
     if (!t) return;
     if (t.hasAttribute("data-save")) {
       ev.preventDefault();
@@ -498,13 +731,55 @@
     } else if (t.hasAttribute("data-reset-filter")) {
       filterState = { q: "", art: "", fach: "", heim: false };
       viewUebungen();
+    } else if (t.hasAttribute("data-pick-kb")) {
+      pickKb(t.getAttribute("data-pick-kb"));
+    } else if (t.hasAttribute("data-prog-anzahl")) {
+      prog.anzahl = parseInt(t.getAttribute("data-prog-anzahl"), 10);
+      renderProgram();
+    } else if (t.hasAttribute("data-prog-mix")) {
+      prog.seed++;
+      renderProgram();
+      toast("Neu gemischt");
+    } else if (t.hasAttribute("data-prog-saveall")) {
+      var saved = loadSaved(), neu = 0;
+      programIds().forEach(function (pid) { if (saved.indexOf(pid) === -1) { saved.push(pid); neu++; } });
+      storeSaved(saved);
+      renderProgram();
+      toast(neu ? plural(neu, "Übung", "Übungen") + " zur Merkliste hinzugefügt" : "Schon alle auf der Merkliste");
     }
+  });
+
+  // Vorschlagsliste schließen, wenn außerhalb geklickt wird
+  document.addEventListener("pointerdown", function (ev) {
+    if (!ev.target.closest(".combo")) {
+      var list = main.querySelector("#prog-list");
+      if (list && !list.hidden) { list.hidden = true; var inp = main.querySelector("#prog-q"); if (inp) inp.setAttribute("aria-expanded", "false"); }
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.target.id !== "prog-q") return;
+    var n = Math.min(prog.treffer.length, 7);
+    if (ev.key === "ArrowDown" && n) { ev.preventDefault(); prog.active = (prog.active + 1) % n; renderSuggest(); }
+    else if (ev.key === "ArrowUp" && n) { ev.preventDefault(); prog.active = prog.active <= 0 ? n - 1 : prog.active - 1; renderSuggest(); }
+    else if (ev.key === "Escape") { prog.active = -1; prog.treffer = []; renderSuggest(); }
+  });
+
+  document.addEventListener("focusin", function (ev) {
+    if (ev.target.id === "prog-q" && prog.q.trim().length >= 2 && !kbById[prog.kb]) { prog.treffer = findKbs(prog.q); renderSuggest(); }
   });
 
   document.addEventListener("input", function (ev) {
     var t = ev.target;
     if (t.closest("[data-ex-filter]")) { filterState.q = t.value; renderExResults(); }
     else if (t.closest("[data-search]")) { lastSearch = t.value; renderSearch(); }
+    else if (t.closest("[data-prog-form]")) {
+      prog.q = t.value; prog.active = -1;
+      prog.treffer = findKbs(t.value);
+      if (prog.kb && (!kbById[prog.kb] || t.value !== kbById[prog.kb].name)) prog.kb = "";
+      renderSuggest();
+      if (!prog.kb) renderProgram();
+    }
     else if (t.closest("[data-filter-kb]")) {
       var q = norm(t.value).trim();
       var n = 0;
@@ -519,6 +794,8 @@
 
   document.addEventListener("change", function (ev) {
     if (ev.target.hasAttribute("data-heim")) { filterState.heim = ev.target.checked; renderExResults(); }
+    else if (ev.target.hasAttribute("data-prog-heim")) { prog.heim = ev.target.checked; renderProgram(); }
+    else if (ev.target.hasAttribute("data-prog-phase")) { prog.phase = parseInt(ev.target.value, 10); renderProgram(); }
   });
 
   document.addEventListener("submit", function (ev) {
@@ -527,6 +804,11 @@
       ev.preventDefault();
       var q = form.querySelector("input").value.trim();
       location.hash = "#/suche/" + encodeURIComponent(q);
+    } else if (form.hasAttribute("data-prog-form")) {
+      ev.preventDefault();
+      var hit = prog.treffer[prog.active >= 0 ? prog.active : 0];
+      if (hit) pickKb(hit.id);
+      else { var inp = form.querySelector("input"); if (inp) inp.blur(); renderProgram(); }
     } else if (form.matches("[data-search],[data-ex-filter],[data-filter-kb]")) {
       ev.preventDefault();
       var input = form.querySelector("input");

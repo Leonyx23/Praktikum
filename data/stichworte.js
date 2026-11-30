@@ -1,0 +1,106 @@
+/*
+ * Stichworte für den Programm-Finder: Alltags- und Fachbegriffe,
+ * unter denen ein Krankheitsbild ebenfalls gefunden wird.
+ * Schlüssel = id des Krankheitsbilds. Groß-/Kleinschreibung und Umlaute egal.
+ */
+PT.stichworte = {
+  /* Innere Medizin */
+  "herzinsuffizienz": ["Herzschwäche", "Herzinsuffizienz", "Wasser in den Beinen", "NYHA", "Dyspnoe", "Ödeme"],
+  "khk": ["Angina pectoris", "Brustenge", "Durchblutungsstörung Herz", "Stent", "Koronar"],
+  "herzinfarkt": ["Myokardinfarkt", "Infarkt", "Herzattacke", "Heidelberger Modell", "Frühmobilisation"],
+  "kardiale-reha": ["Herzsport", "Herzgruppe", "Reha nach Herzinfarkt", "Ausdauer Herz"],
+  "entzuendliche-herzerkrankung": ["Myokarditis", "Endokarditis", "Perikarditis", "Herzmuskelentzündung", "Herzbeutelentzündung"],
+  "herzklappenfehler": ["Herzklappe", "Klappenersatz", "Aortenstenose", "Mitralinsuffizienz", "TAVI"],
+  "rhythmusstoerung-schrittmacher": ["Herzrhythmusstörung", "Vorhofflimmern", "Schrittmacher", "Herzschrittmacher", "Defibrillator", "ICD", "Arrhythmie"],
+  "sternotomie-bypass": ["Bypass", "ACVB", "Herz-OP", "Herzoperation", "Sternotomie", "Brustbein OP", "Herzchirurgie"],
+  "asthma": ["Asthma", "Atemnot Anfall", "Obstruktion", "Bronchospasmus", "Allergisches Asthma"],
+  "copd": ["Raucherlunge", "Lungenemphysem", "Emphysem", "Chronische Bronchitis", "Atemnot", "Lungenkrankheit", "Lippenbremse"],
+  "bronchiektasen": ["Bronchiektasie", "Sekret", "Schleim abhusten", "Auswurf"],
+  "pneumonie": ["Lungenentzündung", "Pneumonieprophylaxe", "Bettlägerig Lunge"],
+  "akute-bronchitis": ["Bronchitis", "Husten", "Erkältung", "Reizhusten", "Infekt"],
+  "restriktive-lungenerkrankung": ["Lungenfibrose", "Pleuraerguss", "Thorax-OP", "Lungen-OP", "Rippenfellentzündung", "Pleuritis", "Pneumothorax"],
+  "venoese-insuffizienz": ["Krampfadern", "Varizen", "Beinödem", "geschwollene Beine", "Venenschwäche", "Venen"],
+  "geriatrie-immobilitaet": ["Senioren", "Alter", "alte Menschen", "Sturzprophylaxe", "Sturz", "Gangunsicherheit", "Pflegeheim", "Immobilität"],
+  "kreislaufstoerung": ["niedriger Blutdruck", "Hypotonie", "Schwindel beim Aufstehen", "Kreislauf", "Orthostase", "Kollaps"],
+  "dekubitus": ["Druckgeschwür", "Wundliegen", "Lagerung", "Dekubitusprophylaxe"],
+  "thrombose": ["Beinvenenthrombose", "Blutgerinnsel", "Thromboseprophylaxe", "Venenpumpe", "TVT"],
+  "lungenembolie": ["Lungenembolie", "LE", "Embolie", "Lungeninfarkt"],
+
+  /* Neurologie */
+  "schlaganfall-akut": ["Schlaganfall", "Apoplex", "Hirninfarkt", "Hemiparese", "Halbseitenlähmung", "Stroke", "Akutphase"],
+  "schlaganfall-reha": ["Schlaganfall Reha", "Hemiparese", "Halbseitenlähmung", "Gangschule", "Bobath", "Spastik"],
+  "pusher-syndrom": ["Pusher", "Drücken zur gelähmten Seite", "Lateropulsion"],
+  "neglect": ["Neglect", "Vernachlässigung einer Seite", "Halbseitenblindheit"],
+  "parkinson": ["Parkinson", "Schüttellähmung", "Freezing", "Rigor", "Tremor", "Kleinschrittiger Gang"],
+  "multiple-sklerose": ["MS", "Encephalomyelitis disseminata", "Fatigue", "Ataxie", "Spastik"],
+  "schaedel-hirn-trauma": ["SHT", "Kopfverletzung", "Hirnverletzung", "Koma", "Wachkoma"],
+  "polyneuropathie": ["Polyneuropathie", "Taubheit Füße", "Kribbeln", "Diabetischer Fuß", "Gleichgewichtsstörung", "Sensibilitätsstörung"],
+
+  /* Pädiatrie */
+  "entwicklungsverzoegerung": ["Baby", "Säugling", "Entwicklungsverzögerung", "Krabbeln", "Drehen", "Vojta", "Bobath Kind"],
+  "asymmetrie-saeugling": ["Schiefhals", "Plagiozephalie", "KISS", "Lieblingsseite", "Kopfverformung", "Torticollis"],
+  "hueftdysplasie": ["Hüftdysplasie", "Hüftreifungsstörung", "Spreizhose", "Baby Hüfte"],
+  "zerebralparese": ["ICP", "Cerebralparese", "CP", "Spastik Kind", "Diplegie", "Tetraparese"],
+  "muskulaere-hypotonie": ["Hypotonie Kind", "schlaffes Kind", "Floppy Infant", "geringe Muskelspannung", "Muskelschwäche Kind"],
+  "fruehgeborene": ["Frühchen", "Frühgeburt", "Neonatologie", "Frühgeborenes"],
+  "atemwegsinfekte-kind": ["Bronchitis Kind", "Lungenentzündung Kind", "Husten Kind", "Erkältung Kind", "Infekt Kind"],
+  "asthma-kind": ["Kinderasthma", "Asthma Kind", "Asthma Jugendliche"],
+  "mukoviszidose": ["CF", "Cystische Fibrose", "zystische Fibrose", "Mukoviszidose"],
+  "haltungsschwaeche-kind": ["Skoliose", "Haltungsschwäche", "Rundrücken Kind", "Haltung Kind", "Scheuermann"],
+  "knicksenkfuss": ["Plattfuß", "Senkfuß", "Knickfuß", "Fußgewölbe", "Füße Kind"],
+
+  /* Gynäkologie */
+  "schwangerschaft": ["Schwanger", "Geburtsvorbereitung", "Rückenschmerzen Schwangerschaft", "Gravidität", "Schwangerschaftsgymnastik"],
+  "fruehwochenbett": ["Wochenbett", "nach der Geburt", "Geburt", "Postpartal", "Spontangeburt"],
+  "sectio": ["Kaiserschnitt", "Sectio", "Sectio caesarea", "Bauchschnitt Geburt"],
+  "dammverletzung": ["Dammriss", "Dammschnitt", "Episiotomie", "Beckenbodenverletzung"],
+  "rueckbildung": ["Rückbildung", "Rückbildungsgymnastik", "Spätwochenbett", "Beckenbodentraining nach Geburt"],
+  "rektusdiastase": ["Rektusdiastase", "Bauchmuskeln auseinander", "Bauchlücke"],
+  "symphysenlockerung": ["Symphyse", "Schambeinschmerz", "Beckenring", "Symphysenschmerz"],
+  "belastungsinkontinenz": ["Inkontinenz", "Harninkontinenz", "Blasenschwäche", "Beckenboden", "Urinverlust beim Husten"],
+  "deszensus": ["Senkung", "Gebärmuttersenkung", "Blasensenkung", "Prolaps"],
+  "venen-wochenbett": ["Krampfadern Schwangerschaft", "Thrombose Wochenbett", "Varikosis"],
+  "baby-blues": ["Baby Blues", "Wochenbettdepression", "postpartale Depression", "Heultage"],
+
+  /* Chirurgie */
+  "postop-prophylaxen": ["nach OP", "Operation", "postoperativ", "Prophylaxe", "Pneumonieprophylaxe", "Thromboseprophylaxe", "Bauch-OP"],
+  "beckenfraktur": ["Beckenbruch", "Beckenringfraktur"],
+  "acetabulumfraktur": ["Hüftpfannenbruch", "Pfannenfraktur", "Acetabulum"],
+  "hueftluxation": ["Hüfte ausgerenkt", "Hüftluxation"],
+  "schenkelhalsfraktur": ["Oberschenkelhalsbruch", "Hüftbruch", "Schenkelhals", "pertrochantär", "Gamma-Nagel", "Duokopf"],
+  "oberschenkelfraktur": ["Oberschenkelbruch", "Femurfraktur", "Femur", "Marknagel"],
+  "patellafraktur": ["Kniescheibenbruch", "Kniescheibe", "Patella"],
+  "tibiakopffraktur": ["Schienbeinkopfbruch", "Tibiakopf", "Tibiaplateau"],
+  "kapsel-band-knie": ["Kreuzband", "Kreuzbandriss", "VKB", "Kreuzbandplastik", "Meniskus", "Meniskusriss", "Innenband", "Knieverletzung", "Knie-OP"],
+  "sprunggelenksfraktur": ["Knöchelbruch", "Sprunggelenkbruch", "Weber", "Fußgelenk gebrochen"],
+  "oberarmfraktur": ["Oberarmbruch", "Humerusfraktur", "Humeruskopf", "Schulterbruch", "Armbruch"],
+
+  /* Orthopädie */
+  "coxarthrose": ["Hüftarthrose", "Arthrose Hüfte", "Hüftschmerzen"],
+  "gonarthrose": ["Kniearthrose", "Arthrose Knie", "Knieschmerzen", "Verschleiß Knie"],
+  "hueft-tep": ["Hüftprothese", "künstliche Hüfte", "Hüft-OP", "Hüftgelenkersatz", "TEP Hüfte"],
+  "knie-tep": ["Knieprothese", "künstliches Knie", "Knie-OP", "Kniegelenkersatz", "TEP Knie"],
+  "impingement": ["Schulterschmerzen", "Engpasssyndrom Schulter", "Schulter", "Impingement", "Bursitis subacromialis"],
+  "supraspinatus-tendopathie": ["Rotatorenmanschette", "Supraspinatus", "Sehnenriss Schulter", "Schulter Sehne", "Kalkschulter"],
+  "tennisellenbogen": ["Tennisarm", "Tennisellenbogen", "Epicondylitis", "Ellenbogenschmerz", "Golferellenbogen"],
+  "thoracic-outlet": ["TOS", "Thoracic Outlet", "Kribbeln Arm", "Armschmerzen", "Skalenus"],
+  "nervenkompression": ["Ischias", "Ischialgie", "Nerv eingeklemmt", "Karpaltunnel", "Neurodynamik", "Nervenmobilisation"],
+  "aussenbandruptur-osg": ["Umknicken", "Bänderriss", "Außenbandriss", "Supinationstrauma", "Sprunggelenk verstaucht", "Distorsion"],
+  "osteoporose": ["Knochenschwund", "Osteoporose", "Wirbelkörperfraktur", "brüchige Knochen"],
+  "hws-nackenverspannung": ["Nackenschmerzen", "Verspannung", "HWS", "Halswirbelsäule", "Nacken", "Schulter-Nacken", "Spannungskopfschmerz"],
+  "lws-syndrom": ["Rückenschmerzen", "Kreuzschmerzen", "Hexenschuss", "Lumbago", "LWS", "Bandscheibe", "Bandscheibenvorfall", "Rücken"],
+  "haltungsinsuffizienz": ["Haltungsschwäche", "Rundrücken", "Brügger", "Sitzhaltung", "Büro", "Fehlhaltung"],
+  "morbus-bechterew": ["Bechterew", "Spondylitis ankylosans", "Wirbelsäulenversteifung", "Rheuma Rücken"],
+  "muskelverkuerzung": ["Dysbalance", "Muskelverkürzung", "verkürzte Muskeln", "Dehnen", "Beweglichkeit"],
+
+  /* Psychologie */
+  "depression": ["Depression", "Niedergeschlagenheit", "Antriebslosigkeit", "depressiv"],
+  "manie-bipolar": ["Manie", "bipolar", "manisch-depressiv"],
+  "schizophrenie": ["Schizophrenie", "Psychose", "Wahn", "Halluzination"],
+  "angst-ptbs": ["Angst", "Panik", "Panikattacke", "PTBS", "Trauma", "Angststörung"],
+  "somatoforme-schmerzstoerung": ["Psychosomatik", "psychosomatisch", "Schmerzstörung", "Fibromyalgie", "chronischer Schmerz"],
+  "essstoerungen": ["Magersucht", "Anorexie", "Bulimie", "Essstörung", "Binge Eating"],
+  "sucht": ["Alkohol", "Sucht", "Abhängigkeit", "Entzug", "Drogen"],
+  "demenz-geronto": ["Demenz", "Alzheimer", "Vergesslichkeit", "Gerontopsychiatrie"],
+  "stress-burnout": ["Stress", "Burnout", "Erschöpfung", "Entspannung", "Resilienz", "Schlafstörung"]
+};

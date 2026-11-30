@@ -5,7 +5,7 @@ den Krankheits- und Rehabildern in sieben Fachbereichen zu:
 
 | Fachbereich | Farbe (Thera-Band) | Krankheitsbilder |
 |---|---|---|
-| Innere Medizin | rot | 16 |
+| Innere Medizin | rot | 20 |
 | Neurologie | blau | 8 |
 | Pädiatrie | gelb | 11 |
 | Gynäkologie | grün | 11 |
@@ -13,7 +13,7 @@ den Krankheits- und Rehabildern in sieben Fachbereichen zu:
 | Orthopädie | silber | 16 |
 | Psychologie | gold | 9 |
 
-**255 Übungen, 82 Krankheits- und Rehabilder.** Viele Übungen kommen mehrfach vor – auch über Fachbereiche hinweg
+**323 Übungen, 86 Krankheits- und Rehabilder.** Viele Übungen kommen mehrfach vor – auch über Fachbereiche hinweg
 (z. B. *Bridging* in Chirurgie, Neurologie, Orthopädie und Innere Medizin). Wo die Unterlagen Phasen vorgeben,
 sind die Übungen danach gegliedert (Heidelberger Modell, Tage/Wochen nach OP, Belastungsstufen).
 
@@ -22,8 +22,16 @@ sind die Übungen danach gegliedert (Heidelberger Modell, Tage/Wochen nach OP, B
 - **Fachbereiche → Krankheitsbilder → Übungen**, mit Zielen, Vorsicht/Kontraindikationen und Phasen
 - **Übungsdetail** mit Ausgangsstellung, Durchführung, Dosierung, Wirkung, Vorsicht, Material und
   allen Krankheitsbildern, bei denen die Übung eingesetzt wird
+- **KG-Techniken** (Schulter, Ellbogen, Hüfte, Knie, Sprunggelenk) mit proximaler und distaler Hand,
+  weiterlaufender Bewegung, Fixation und resistivem Griff je Bewegungsrichtung
+- **Atemtherapie** aus dem Kursordner und dem Lehrbuch Rutte/Sturm: passive Griffe (Mäuschengriff, Gabelgriff,
+  Klopfungen …), Ein- und Ausatemtechniken, Husten- und Reizhustentechniken, Hilfsmittel (PEP-Maske, Threshold),
+  Thoraxmobilisation inkl. Pezziball-Übungen nach FBL, Intervallgehen, Entspannung und Feldenkrais für Kinder
 - **Alle Übungen** mit Filtern nach Fachbereich, Übungsart und „nur Eigenübungen“
 - **Suche** über Krankheitsbilder und Übungen (Umlaute egal)
+- **Programm erstellen**: Krankheitsbild eingeben (auch Alltagsbegriffe wie „Kreuzschmerzen“ oder „Kaiserschnitt“),
+  die App sucht passende Übungen aus – abwechselnd aus den Phasen und mit möglichst verschiedenen Übungsarten.
+  Phase, Anzahl (5/8/12) und „nur Eigenübungen“ wählbar, „Neu mischen“, alles auf die Merkliste oder direkt drucken
 - **Merkliste** zum Sammeln von Übungen, druckbar als Übungsblatt (Heimprogramm)
 - **Offline nutzbar** und **auf dem Handy installierbar** (Progressive Web App)
 - Hell- und Dunkelmodus, barrierearme Schrift (Atkinson Hyperlegible)
@@ -63,6 +71,7 @@ js/app.js                  App-Logik (Hash-Routing, Filter, Suche, Merkliste)
 data/kategorien.js         Fachbereiche und Übungsarten (zuerst laden!)
 data/uebungen/*.js         Übungen, nach Themen aufgeteilt
 data/krankheitsbilder/*.js Krankheits- und Rehabilder je Fachbereich
+data/stichworte.js         Suchbegriffe je Krankheitsbild für den Programm-Finder
 scripts/validate.mjs       Prüft Daten auf Fehler (läuft auch in GitHub Actions)
 sw.js                      Service Worker für den Offline-Modus
 manifest.webmanifest       App-Manifest (Name, Icons, Farben)
@@ -89,6 +98,22 @@ In einer Datei unter `data/uebungen/` einen Eintrag ergänzen:
   heim: true,                             // als Eigenübung geeignet
   quelle: ["MTT – Gruppe 3"]              // Unterlage, aus der die Übung stammt
 }
+```
+
+Für KG-Techniken gibt es zusätzlich das Feld `technik` – je Bewegungsrichtung ein Eintrag:
+
+```js
+technik: [
+  {
+    bewegung: "Flexion / Extension",
+    hinweis: "…",          // optional
+    proximal: "…",         // proximale Hand
+    distal: "…",           // distale Hand
+    weiterlaufend: "…",    // optional
+    fixation: "…",         // optional
+    resistiv: "…"          // optional: resistiver Griff
+  }
+]
 ```
 
 ### Übung einem Krankheitsbild zuordnen
