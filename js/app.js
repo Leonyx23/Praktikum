@@ -155,7 +155,7 @@
       ". Viele Übungen tauchen in mehreren Fachbereichen auf.</p>" +
       '<form class="search" role="search" data-go-search><label class="sr" for="home-q">Suchen</label>' + ICON_SEARCH +
       '<input id="home-q" type="search" name="q" placeholder="Krankheitsbild oder Übung suchen" autocomplete="off"></form>' +
-      '<a class="hero-link" href="#/programm">Oder ein Programm erstellen: Krankheitsbild eingeben, Übungen werden ausgesucht</a></section>' +
+      '<a class="hero-link" href="#/programm">Oder ein Programm aus einem Krankheitsbild erstellen</a></section>' +
       '<ul class="bands' + (firstHome ? " stretch-in" : "") + '">';
     PT.fachbereiche.forEach(function (f, i) {
       var kbs = PT.krankheitsbilder.filter(function (k) { return k.fach === f.id; }).length;

@@ -3,7 +3,7 @@
  * Nach Änderungen an Dateien die Versionsnummer erhöhen, damit
  * installierte Apps die neuen Dateien laden.
  */
-const VERSION = "bandbreite-v1.3.0";
+const VERSION = "bandbreite-v1.4.0";
 
 const FILES = [
   "./",
@@ -31,7 +31,6 @@ const FILES = [
   "fonts/atkinson-hyperlegible-latin-400-italic.woff2",
   "fonts/atkinson-hyperlegible-latin-700-normal.woff2",
   "fonts/bricolage-grotesque-latin-600-normal.woff2",
-  "fonts/bricolage-grotesque-latin-800-normal.woff2",
   "icons/icon.svg",
   "icons/icon-192.png",
   "icons/icon-512.png",
